@@ -1,0 +1,112 @@
+# RT-AC3200 minimal device config derived from docs/build.md package list.
+# Generated with: cp config/diffconfig.ac3200 .config && make defconfig
+# Target: bcm53xx/generic, asus_rt-ac3200 (kernel 6.18)
+CONFIG_TARGET_bcm53xx=y
+CONFIG_TARGET_bcm53xx_generic=y
+CONFIG_TARGET_bcm53xx_generic_DEVICE_asus_rt-ac3200=y
+CONFIG_TARGET_ARCH_PACKAGES="arm_cortex-a9"
+
+# core
+CONFIG_PACKAGE_luci=y
+CONFIG_PACKAGE_luci-ssl=y
+CONFIG_PACKAGE_luci-app-firewall=y
+CONFIG_PACKAGE_luci-app-package-manager=y
+
+# VPN / remote
+CONFIG_PACKAGE_tailscale=y
+CONFIG_PACKAGE_luci-app-tailscale-community=y
+CONFIG_PACKAGE_kmod-wireguard=y
+CONFIG_PACKAGE_wireguard-tools=y
+CONFIG_PACKAGE_luci-proto-wireguard=y
+CONFIG_PACKAGE_openvpn-openssl=y
+CONFIG_PACKAGE_luci-app-openvpn=y
+CONFIG_PACKAGE_ocserv=y
+CONFIG_PACKAGE_luci-app-ocserv=y
+CONFIG_PACKAGE_ddns-scripts=y
+CONFIG_PACKAGE_luci-app-ddns=y
+CONFIG_PACKAGE_luci-app-acme=y
+
+# QoS
+CONFIG_PACKAGE_sqm-scripts=y
+CONFIG_PACKAGE_luci-app-sqm=y
+
+# DNS / adblock (AdGuard Home is the baked resolver; adblock-fast excluded to avoid redundancy)
+CONFIG_PACKAGE_adguardhome=y
+CONFIG_PACKAGE_luci-app-adguardhome=y
+
+# stats / UI
+CONFIG_PACKAGE_luci-app-statistics=y
+CONFIG_PACKAGE_collectd-mod-disk=y
+CONFIG_PACKAGE_collectd-mod-sensors=y
+CONFIG_PACKAGE_collectd-mod-processes=y
+CONFIG_PACKAGE_luci-app-nlbwmon=y
+CONFIG_PACKAGE_luci-app-vnstat2=y
+CONFIG_PACKAGE_luci-app-wifihistory=y
+CONFIG_PACKAGE_luci-app-ttyd=y
+CONFIG_PACKAGE_speedtest-go=y
+CONFIG_PACKAGE_usteer=y
+
+# storage / SMB / USB
+CONFIG_PACKAGE_kmod-usb-storage=y
+CONFIG_PACKAGE_block-mount=y
+CONFIG_PACKAGE_luci-app-filemanager=y
+CONFIG_PACKAGE_kmod-fs-ext4=y
+CONFIG_PACKAGE_kmod-fs-ntfs3=y
+CONFIG_PACKAGE_kmod-fs-exfat=y
+CONFIG_PACKAGE_ksmbd-server=y
+CONFIG_PACKAGE_smartmontools=y
+CONFIG_PACKAGE_aria2=y
+CONFIG_PACKAGE_aria2-openssl=y
+CONFIG_PACKAGE_luci-app-aria2=y
+CONFIG_PACKAGE_p910nd=y
+CONFIG_PACKAGE_ser2net=y
+CONFIG_PACKAGE_usbip=y
+CONFIG_PACKAGE_luci-app-filemanager=y
+
+# SIM / LTE
+CONFIG_PACKAGE_kmod-usb-net-cdc-mbim=y
+CONFIG_PACKAGE_kmod-usb-serial-option=y
+CONFIG_PACKAGE_usb-modeswitch=y
+
+# reliability / control
+CONFIG_PACKAGE_banip=y
+CONFIG_PACKAGE_luci-app-banip=y
+CONFIG_PACKAGE_watchcat=y
+CONFIG_PACKAGE_luci-app-watchcat=y
+CONFIG_PACKAGE_luci-app-wifischedule=y
+CONFIG_PACKAGE_lldpd=y
+CONFIG_PACKAGE_luci-app-lldpd=y
+CONFIG_PACKAGE_mwan3=y
+CONFIG_PACKAGE_luci-app-mwan3=y
+CONFIG_PACKAGE_travelmate=y
+CONFIG_PACKAGE_luci-app-travelmate=y
+CONFIG_PACKAGE_pbr=y
+CONFIG_PACKAGE_luci-app-pbr=y
+CONFIG_PACKAGE_ip-full=y
+CONFIG_PACKAGE_luci-app-email=y
+CONFIG_PACKAGE_luci-app-udpxy=y
+CONFIG_PACKAGE_udpxy=y
+CONFIG_PACKAGE_luci-app-wol=y
+CONFIG_PACKAGE_luci-app-upnp=y
+CONFIG_PACKAGE_luci-app-commands=y
+
+# extras
+CONFIG_PACKAGE_mosquitto-ssl=y
+CONFIG_PACKAGE_luci-app-mosquitto=y
+CONFIG_PACKAGE_ustreamer=y
+CONFIG_PACKAGE_luci-app-ustreamer=y
+CONFIG_PACKAGE_nut=y
+CONFIG_PACKAGE_luci-app-nut=y
+CONFIG_PACKAGE_dump1090=y
+CONFIG_PACKAGE_luci-app-dump1090=y
+CONFIG_PACKAGE_htop=y
+CONFIG_PACKAGE_curl=y
+CONFIG_PACKAGE_wget-ssl=y
+CONFIG_PACKAGE_ca-bundle=y
+CONFIG_PACKAGE_luci-proto-ppp=y
+CONFIG_PACKAGE_ppp-mod-pppoe=y
+CONFIG_PACKAGE_rtac3200-ledchase=y
+
+# LibreSpeed final selection (must be after dependency-bearing entries)
+CONFIG_PACKAGE_librespeed-cli=y
+CONFIG_PACKAGE_luci-app-librespeed=y

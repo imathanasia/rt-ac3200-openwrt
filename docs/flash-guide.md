@@ -42,9 +42,9 @@ sha256sum openwrt-bcm53xx-generic-asus_rt-ac3200-squashfs.trx
 ```
 
 ## After the first boot
-* LuCI: <http://192.168.1.200> (or the address printed by `ip -4 addr` on the LAN)
-* SSH: `ssh root@192.168.1.200` — password `ac3200-admin` (change it: `passwd`)
-* AdGuard Home: <http://192.168.1.200:3000> — `admin` / `ac3200-admin`
+* LuCI: <http://192.168.1.1> (or the address printed by `ip -4 addr` on the LAN)
+* SSH: `ssh root@192.168.1.1` — password `ac3200-admin` (change it: `passwd`)
+* AdGuard Home: <http://192.168.1.1:3000> — `admin` / `ac3200-admin`
 * Wi-Fi: `AC3200-5G` / `AC3200-2G`, WPA2, password `ac3200-change-me-now`
 
 ## Going back to ASUS firmware

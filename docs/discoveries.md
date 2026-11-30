@@ -12,8 +12,8 @@ documented as a homelab build with a router project page.
 
 ## Radios and Wi-Fi
 
-- Three radios (2.4G + 5G + 5G-2) are disabled by default in this build; enable on demand with `wifi-radio on/off/status`.
-- AP mode is preconfigured for LAN `192.168.1.200` with DHCP off.
+- Three radios (2.4G + 5G + 5G-2) are on by default in this build; change them with `wifi-radio on/off/status`.
+- Router mode is preconfigured for LAN `192.168.1.1/24` with DHCP on and WAN DHCP.
 
 ## Services and storage
 

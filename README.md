@@ -15,6 +15,9 @@ inconvenient moments: two images that would not boot (bad flash writes, not conf
 that looked broken until it turned out the stock config disables all radios, and an LED re-apply
 that exists because something resets the triggers late in boot.
 
+The current image boots as a normal router: LAN `192.168.1.1/24`, DHCP on, WAN DHCP client,
+Wi-Fi on, and a local status page at `/rtac3200.html` with live values.
+
 ![OpenWrt](images/badges/openwrt.svg)
 ![kernel](images/badges/kernel.svg)
 ![SoC](images/badges/soc.svg)
@@ -38,12 +41,14 @@ A short list; the long version with before/after is in [`docs/use-cases.md`](doc
 * Blocks ads and trackers for every device on the LAN (AdGuard Home, per-device stats, DoH).
 * Reaches your home network from anywhere with Tailscale, no ports opened.
 * WireGuard, OpenVPN and ocserv servers for the family.
-* Turns a USB disk into a share (SMB3 + DLNA) and can run apps from that disk instead of NAND.
+* Turns a USB disk into a share (SMB3) and can run apps from that disk instead of NAND.
 * Adds a network printer (p910nd), a serial port over IP (ser2net) and USB-over-IP (usbip).
 * Uses any Android phone as a 4G/5G backup WAN over USB (tested), with mwan3 failover available.
 * Shows where the bandwidth goes: nlbwmon per device, vnstat2 totals, collectd graphs.
 * Keeps calls smooth on a busy line with SQM/cake, and steers clients to 5 GHz with usteer.
 * Works as a Wi-Fi repeater/client (travelmate), IPTV proxy (udpxy), and blocklist firewall (banip).
+* Boots as a self-contained router with DHCP and Wi-Fi already on; no second router is required.
+* Shows live temperature, load, RAM, uptime and clients on its built-in `/rtac3200.html` page.
 * Runs a kernel that still gets fixes; the image is replaced by re-flashing, not by an in-place updater.
 
 ## Hardware
@@ -67,37 +72,38 @@ All of this is on the image, set up on first boot. Nothing here needs a terminal
 
 | Area | What you get |
 |---|---|
-| **Wi-Fi** | tri-band AP: `AC3200-2G` ch1 (20 MHz), `AC3200-5G` ch36 and `AC3200-5G-2` ch44 (40 MHz) — WPA2-PSK, country PL, bridged to LAN |
+| **Wi-Fi** | tri-band AP, **on by default**: `AC3200-2G` ch1 (20 MHz), `AC3200-5G` ch36 and `AC3200-5G-2` ch44 (40 MHz) — WPA2-PSK, country PL, bridged to LAN |
 | **DNS / adblock** | **AdGuard Home** (DNS on 127.0.0.1:5353, Quad9 DoH upstream, AdGuard filter on); dnsmasq → AdGuard → upstream with automatic fallback |
 | **VPN** | Tailscale (+LuCI), kernel WireGuard (+LuCI), OpenVPN client/server, ocserv (AnyConnect-compatible) |
 | **QoS** | SQM / cake |
 | **Stats** | collectd RRD graphs (CPU, load, RAM, disk, interfaces, per-radio iwinfo), per-device `nlbwmon`, `vnstat2` totals, Wi-Fi history, web terminal (`ttyd`) |
 | **Storage** | ksmbd SMB3 + wsdd2, ext4/NTFS3/exFAT automount, SMART, one-command **extroot** to a USB drive |
 | **SIM / LTE** | MBIM + Option + usb-modeswitch so a **USB LTE/5G stick** becomes a WAN; `mwan3` failover + `pbr` policy routing |
-| **Ops** | GUI package manager (apk), `banip`, `lldpd`, e-mail notifications, `udpxy` (IPTV), `smartdns`/`cloudflared`/`https-dns-proxy`, `mosquitto` (MQTT), `ustreamer`, `nut` (UPS), `dump1090` (SDR) |
-| **AP mode** | LAN static 192.168.1.200/24, gateway + DNS 192.168.1.1, **DHCP off** (the upstream router keeps DHCP) |
+| **Ops** | GUI package manager (apk), `banip`, `lldpd`, e-mail notifications, `udpxy` (IPTV), `mosquitto` (MQTT), `ustreamer`, `nut` (UPS), `dump1090` (SDR) |
+| **Router mode** | LAN `192.168.1.1/24`, DHCP server **on**, WAN DHCP client — works by default without another router |
 | **One-click commands** | *System → Custom Commands*: "USB drive → overlay (extroot)", "list block devices", "restart AdGuard Home", "wireless status" |
-| **Project page** | *Services → RT-AC3200* opens the authenticated LuCI project page (menu entry + ACL are baked in) |
+| **Project page** | *Services → RT-AC3200* opens the crafted `/rtac3200.html` status page with live values (menu entry + ACL baked in) |
 | **Hygiene** | root password set (no blank password), logs capped at 256 KB in RAM (nothing written to NAND) |
 
-The current image has 448 packages, is 59.1 MB, and leaves about 55 MB of writable space on NAND.
+The current v1.5 image is 49.1 MB with 391 packages and leaves about 55 MB of writable space on NAND.
 
 ## Builds
 
 | Build | Size | Contents |
 |---|---|---|
-| **v1.4** | 59.1 MB | **current release** — 5 GHz at 40 MHz on both radios, FAT32 + mkfs on the router, aria2 starts by itself when a disk is mounted (verified: 93.8 MB/s write, 103.4 MB/s read), model string and ★ menu entry (448 packages). |
+| **v1.5** | 49.1 MB / 391 packages | router mode by default (LAN `192.168.1.1`, DHCP on, WAN DHCP), Wi-Fi on, GitHub accreditation in firmware/model strings, crafted standalone router page with live status via CGI. |
+| **v1.4** | 59.1 MB | previous release — 5 GHz at 40 MHz on both radios, FAT32 + mkfs on the router, aria2 starts by itself when a disk is mounted, model string and ★ menu entry. |
 | v1.0 - v1.3 | 58.7-59.1 MB | earlier releases: 20 MHz 5 GHz, then 40 MHz, then USB/FAT support |
 | v5.1 / v5 / v4 / v3 | 53–57 MB | internal builds, kept for the bisect history |
 | **v2-ac3200-full-featured** | 34 MB | known-good fallback — AdGuard, Tailscale, WireGuard, OpenVPN, SQM, stats, SMB, USB (315 packages) |
 | v1-ac3200-basic | 33 MB | packages only, no baked AP/Wi-Fi config |
 | *(revert)* | — | to go back to ASUS firmware, use the [ASUS RT-AC3200 support page](https://www.asus.com/us/supportonly/rt-ac3200/helpdesk_download/) (Firmware Restoration + stock firmware) |
 
-Images are attached to **Releases** (see `firmware/README.md`). `SHA256SUMS` in every release.
+Download the current `.trx` from **Releases** (or `serve/` in this repo); `SHA256SUMS` is provided.
 
 ## Screenshots
 
-Captured from a running unit (headless Chromium, 1440×900 @2x) — the same pages you get after flashing.
+Captured from a running unit (headless Chromium). LuCI shots are 1440×900 @2x; the crafted router page is 1274×990. All files are in [`images/`](images/) and are visible in the repo.
 
 | | |
 |---|---|
@@ -108,7 +114,7 @@ Captured from a running unit (headless Chromium, 1440×900 @2x) — the same pag
 | ![Wireless](images/luci-wireless.png) | ![SQM](images/luci-sqm.png) |
 | **Wireless** — the three BCM43602 radios | **SQM / cake** — bufferbloat control |
 | ![AdGuard](images/adguard.png) | ![Router page](images/router-page.png) |
-| **AdGuard Home** — DNS filtering dashboard | **In-router project page** — authenticated LuCI page (repo + recovery links) |
+| **AdGuard Home** — DNS filtering dashboard | **Crafted router page** — live temp/load/RAM/uptime/clients via CGI; dashes mean old firmware |
 
 ## Flashing
 
@@ -155,11 +161,10 @@ keeps them; a recovery-mode flash starts from the baked defaults.
 
 1. **5 GHz runs at 40 MHz, not 80.** `VHT80` is refused by the driver and no regulatory domain
    changes that; `VHT40` on channels 36+40 and 44+48 works, so both 5 GHz radios are usable. Channels 52-140 are receive-only (no DFS
-   for AP mode) and 149+ are disabled. The old note about the second 5 GHz radio being off is
-   obsolete — it was `disabled '1'` in the stock wireless config, plus the 80 MHz failure. `brcmfmac` needs a
-   regulatory file called `brcmfmac43602-pcie.clm_blob` that linux-firmware does not ship. Without it
-   the radio stays on the "world" domain, and anything above channel 48 is refused. Both 5 GHz radios
-   would end up on channel 36, so one is left disabled. Your ASUS firmware used channel 36 and 100,
+   for AP mode) and 149+ are disabled. `brcmfmac` needs a regulatory file called
+   `brcmfmac43602-pcie.clm_blob` that linux-firmware does not ship. Without it the radio stays on
+   the "world" domain, and anything above channel 48 is refused. Both 5 GHz radios are usable on
+   channels 36+40 and 44+48 at VHT40; the older single-radio/VHT80 note is obsolete. Your ASUS firmware used channel 36 and 100,
    which means the chip can do it. The missing file is the only reason it cannot here.
    *Possible fix:* carve it from `RT-AC3200_384.13_10.trx` (`dhd.ko`) or the intact `nvram` partition.
 2. **No hardware NAT.** Broadcom never released an offload driver for this SoC, so routing is done on
@@ -183,7 +188,7 @@ firmware/             how to get the .trx images (Releases)
 ## Rebuilding
 
 ```
-git clone https://git.openwrt.org/openwrt/openwrt.git -b openwrt-25.12
+git clone https://github.com/openwrt/openwrt.git -b openwrt-25.12
 cd openwrt
 # target bcm53xx/generic, device asus_rt-ac3200, plus the package list in docs/build.md
 ./scripts/feeds update -a && ./scripts/feeds install -a

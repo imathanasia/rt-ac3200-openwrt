@@ -11,7 +11,7 @@ index 0ab06ae..d1c780f 100644
 +		return;
 +	var a = document.createElement("a");
 +	a.id = "router-badge";
-+	a.href = "/cgi-bin/luci/admin/services/router";
++	a.href = "/cgi-bin/luci/admin/rtac3200";
 +	a.textContent = "\u2605 Router project";
 +	a.style.cssText = "position:fixed;right:14px;bottom:10px;z-index:900;font-size:12px;" +
 +		"padding:4px 9px;border-radius:99px;background:#1b2433;color:#9fc4ff;" +
